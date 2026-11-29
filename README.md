@@ -21,7 +21,7 @@ Customer acquisition is expensive and retention is unpredictable. This project a
 | Customers with a real ID, after RFM filtering | 5,832 |
 | Customer segments | 4 (K-Means, k=4) |
 | Churn dataset | 5,256 customers, 56.45% churned |
-| Best churn model | Random Forest, test ROC-AUC **0.794** (target: 0.75) |
+| Saved churn model | Random Forest (tuned), test ROC-AUC **0.801** (target: 0.75) |
 
 ### Segments
 
@@ -40,8 +40,9 @@ K-Means with k=4 was chosen to meet the business need for at least 4 actionable 
 |---|---|---|---|---|---|
 | Logistic Regression | 0.761 | 0.726 | 0.743 | 0.791 | 0.791 |
 | Random Forest | 0.756 | 0.731 | 0.743 | 0.794 | 0.800 |
+| Random Forest (tuned) | 0.770 | 0.739 | 0.754 | 0.801 | 0.805 |
 
-Full report: `reports/churn_model_metrics.md`.
+The saved model is chosen by cross-validated ROC-AUC on the training split; the test set is used only for reporting. The grid search picked `max_depth=6, min_samples_leaf=10`, and the tuned forest beat the default in 14 of 15 repeated cross-validation folds (mean gain 0.005 AUC). Full report: `reports/churn_model_metrics.md`. Evaluation plots and risk tiers: `notebooks/4.0-churn-prediction.ipynb`.
 
 **How churn is defined (no data leakage):**
 - Cutoff date: 90 days before the last transaction in the data (10 Sep 2011).
@@ -103,8 +104,8 @@ python -m pytest tests                # tests
 | Data cleaning and EDA | Done |
 | RFM and K-Means segmentation | Done |
 | Churn dataset and baseline models | Done |
-| Model tuning, ROC and confusion matrix plots (`4.0` notebook) | In progress |
-| PostgreSQL load and SQL extraction | Planned |
-| `predict.py` (inference script) | Planned |
+| Model tuning, ROC and confusion matrix plots (`4.0` notebook) | Done |
+| PostgreSQL load and SQL extraction | Done |
+| `predict.py` (inference script) | Done |
 | BI dashboard (Power BI or Tableau) | Planned |
 | Final business report in `reports/` | Planned |
