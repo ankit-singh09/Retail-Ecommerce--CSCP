@@ -1,0 +1,5 @@
+customer_segment,display_order,customers,pct_of_customers,total_net_spend,pct_of_spend,avg_net_spend,median_recency_days,median_orders,median_net_spend,recommended_action
+Champions / VIP,1,1189,20.4,12048534.55,73.6,10133.33,17,13,4809.0,"Reward with exclusive early access, tiered loyalty perks, and referral incentives; avoid unnecessary discounting."
+Promising / Active,2,1253,21.5,1025356.22,6.3,818.32,24,3,705.0,"Nurture via product recommendations, bundle cross-sells, and free-shipping thresholds to raise order frequency."
+At-Risk High-Value,3,1440,24.7,2678152.01,16.4,1859.83,184,4,1432.0,Trigger personalized win-back campaigns with time-bound vouchers and account check-ins before full churn.
+Dormant / Lost,4,1950,33.4,608953.65,3.7,312.28,402,1,267.0,Limit paid acquisition spend; run low-cost automated seasonal re-engagement emails to test reactivation.
