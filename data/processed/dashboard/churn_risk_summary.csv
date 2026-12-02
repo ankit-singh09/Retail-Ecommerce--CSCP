@@ -1,0 +1,4 @@
+risk_tier,display_order,customers,pct_of_customers,actual_churn_rate_pct
+Low Risk,1,1728,32.9,23.8
+Medium Risk,2,1964,37.4,62.9
+High Risk,3,1564,29.8,84.4
