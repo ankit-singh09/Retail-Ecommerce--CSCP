@@ -1,7 +1,7 @@
 """Dataset ingestion and cleaning pipeline for Online Retail II transactions.
 
 Implements programmatic deduplication, invalid record filtering, SKU-level
-canonicalization, guest checkout imputation, outlier capping, and temporal
+canonicalization, guest-row flagging, outlier capping, and temporal
 feature extraction while keeping total row drops strictly under 5%.
 """
 
@@ -117,14 +117,16 @@ def clean_retail_data(df_raw: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFrame]
     df = df.drop_duplicates().reset_index(drop=True)
     _log_step(audit_log, "Step 4: Standardize Types & Descriptions", df, baseline_rows)
 
-    # Step 5: Programmatic Customer ID imputation (zero row loss)
+    # Step 5: Flag guest rows and give them placeholder IDs (no rows are dropped).
+    # Placeholder IDs are not real customers; customer-level analysis excludes them
+    # through the Is_Registered flag.
     df["Is_Registered"] = df["Customer ID"].notna()
     df["Customer ID"] = np.where(
         df["Is_Registered"],
         df["Customer ID"].fillna(0).astype("int64").astype(str),
         "GUEST_" + df["Invoice"],
     )
-    _log_step(audit_log, "Step 5: Impute Missing Guest Customer IDs", df, baseline_rows)
+    _log_step(audit_log, "Step 5: Flag Guest Rows with Placeholder IDs", df, baseline_rows)
 
     # Step 6: Cancellation flags, line totals, and winsorized outlier capping
     df["Is_Cancelled"] = df["Invoice"].str.startswith("C")

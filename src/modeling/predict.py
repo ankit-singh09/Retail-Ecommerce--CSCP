@@ -12,8 +12,6 @@ Usage:
 
 import os
 import logging
-from pathlib import Path
-from typing import Optional, Union
 
 import joblib
 import numpy as np

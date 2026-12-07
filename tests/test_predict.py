@@ -49,9 +49,12 @@ class TestPredictModule(unittest.TestCase):
         self.assertIn("risk_tier", preds.columns)
 
         # Value bounds
-        self.assertTrue(((preds["churn_probability"] >= 0.0) & (preds["churn_probability"] <= 1.0)).all())
+        prob = preds["churn_probability"]
+        self.assertTrue(((prob >= 0.0) & (prob <= 1.0)).all())
         self.assertTrue(set(preds["churn_prediction"].unique()).issubset({0, 1}))
-        self.assertTrue(set(preds["risk_tier"].unique()).issubset({"High Risk", "Medium Risk", "Low Risk"}))
+        self.assertTrue(
+            set(preds["risk_tier"].unique()).issubset({"High Risk", "Medium Risk", "Low Risk"})
+        )
 
 
 if __name__ == "__main__":

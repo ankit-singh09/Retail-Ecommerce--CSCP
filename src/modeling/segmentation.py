@@ -14,16 +14,20 @@ CLUSTER_FEATURES = ["Recency_Log", "Frequency_Log", "Monetary_Log"]
 
 SEGMENT_ACTION_MAP = {
     "Champions / VIP": (
-        "Reward with exclusive early access, tiered loyalty perks, and referral incentives; avoid unnecessary discounting."
+        "Reward with exclusive early access, tiered loyalty perks, and referral incentives; "
+        "avoid unnecessary discounting."
     ),
     "At-Risk High-Value": (
-        "Trigger personalized win-back campaigns with time-bound vouchers and account check-ins before full churn."
+        "Trigger personalized win-back campaigns with time-bound vouchers and account "
+        "check-ins before full churn."
     ),
     "Promising / Active": (
-        "Nurture via product recommendations, bundle cross-sells, and free-shipping thresholds to raise order frequency."
+        "Nurture via product recommendations, bundle cross-sells, and free-shipping "
+        "thresholds to raise order frequency."
     ),
     "Dormant / Lost": (
-        "Limit paid acquisition spend; run low-cost automated seasonal re-engagement emails to test reactivation."
+        "Limit paid acquisition spend; run low-cost automated seasonal re-engagement "
+        "emails to test reactivation."
     ),
 }
 
@@ -69,7 +73,7 @@ def _label_four_clusters(
     label_map[dormant_id] = "Dormant / Lost"
 
     remaining = remaining.drop(index=dormant_id)
-    # Between the two middle clusters, higher Recency (inactive) & higher Monetary is At-Risk High-Value
+    # Of the two middle clusters, the one with higher Recency (inactive) is At-Risk High-Value
     at_risk_id = int(remaining["Recency_Mean"].idxmax())
     promising_id = int(remaining.drop(index=at_risk_id).index[0])
     label_map[at_risk_id] = "At-Risk High-Value"
