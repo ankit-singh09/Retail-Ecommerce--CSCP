@@ -1,65 +1,55 @@
-# Customer Churn Retention Strategy & High-Risk Interventions
+# Customer Churn Retention Strategy
 
-**Author:** Aman Singh  
-**Date:** November 2026  
-**Related Artifacts:** `data/processed/high_risk_churn_customers.csv`, `models/churn_model.pkl`  
+**Originally drafted by:** Aman Singh. Corrected and updated 7 Dec 2026 to use the current model and out-of-fold predictions.
+**Related files:** `data/processed/high_risk_churn_customers.csv`, `data/processed/churn_predictions.csv`, `reports/final_report.md`
 
----
+## 1. Who is at risk
 
-## 1. Executive Summary & Revenue Exposure
+Each customer was scored by the tuned Random Forest using **out-of-fold predictions**, so every score comes from a model that never saw that customer. Risk tiers: High Risk is a churn probability of 0.70 or more, Medium Risk is 0.40 or more, and Low Risk is below 0.40.
 
-Using the trained supervised churn prediction model (Random Forest, **ROC-AUC: 0.794**, 5-fold CV ROC-AUC: **0.800**), each registered customer was evaluated across 20 behavioral predictors to determine their 90-day churn probability.
+| Risk tier | Customers | % of scored customers | Actual churn rate | Net spend (segmented customers) | Avg net spend | % of total net spend |
+|---|---|---|---|---|---|---|
+| Low Risk | 1,728 | 32.9% | 23.8% | £12,637,185 | £7,313 | 77.2% |
+| Medium Risk | 1,964 | 37.4% | 62.9% | £2,591,537 | £1,320 | 15.8% |
+| High Risk | 1,564 | 29.8% | 84.4% | £752,538 | £485 | 4.6% |
 
-| Risk Tier | Probability Range | Customer Count | % of Customers | Total Revenue at Stake | Avg Historical Spend |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **High Risk** | $\ge 70\%$ | **1,834** | **34.9%** | **£1,172,462.48** | £639.29 |
-| **Medium Risk** | $40\% - 70\%$ | 1,585 | 30.2% | £1,234,810.12 | £779.06 |
-| **Low Risk** | $< 40\%$ | 1,837 | 35.0% | £6,458,920.80 | £3,516.02 |
+"Net spend" is a customer's lifetime net spend (purchases minus returns, merchandise only). 589 customers have no prediction because they first bought after the churn cutoff. The 12 High Risk customers with no segment have no spend figure, so they are not in the spend columns.
 
-> [!IMPORTANT]
-> **£1.17 Million** in cumulative historical revenue is concentrated within the **1,834 High-Risk customers**. Without proactive retention campaigns, this customer cohort is forecasted to generate zero repeat orders in the upcoming quarter.
+**What this means:** the 1,564 High Risk customers are 29.8% of scored customers but hold only 4.6% of net spend, because most of them are small, inactive accounts. The larger amount of money is in the Medium Risk tier (£2,591,537, 15.8% of net spend), where 62.9% of customers actually churned. Rank by risk and value together, not by risk alone.
 
----
+## 2. Intervention tiers for the High Risk list
 
-## 2. Tiered Win-Back Intervention Framework
+The 1,564 High Risk customers are split by lifetime net spend:
 
-To maximize retention ROI and avoid margin erosion from blanket discounting, the **1,834 high-risk accounts** have been mapped into three operational intervention tiers:
+| Tier | Customers | Net spend | Avg spend | Action |
+|---|---|---|---|---|
+| Tier 1: VIP high-touch (spend £2,000 or more) | 40 | £210,941 | £5,274 | Personal outreach from an account manager, ask for feedback, offer a bespoke loyalty incentive |
+| Tier 2: Mid-tier reactivation (£500 to £1,999) | 319 | £270,896 | £849 | Personalised email with new arrivals and a time-limited voucher |
+| Tier 3: Low-cost re-engagement (under £500) | 1193 | £270,700 | £227 | Automated seasonal re-engagement email, no sales resource |
+| No spend data | 12 | not available | not available | Automated re-engagement email; review the account manually (returns exceed purchases) |
 
-```mermaid
-flowchart TD
-    HR["High-Risk Customers (1,834 Accounts / £1.17M)"] --> T1["Tier 1: VIP Spenders (Spend >= £2,000)"]
-    HR --> T2["Tier 2: Mid-Tier Customers (£500 <= Spend < £2,000)"]
-    HR --> T3["Tier 3: Low-Spend / Single-Order (Spend < £500)"]
+Tier 1 is only 40 accounts but holds 28.0% of High Risk spend, and Tiers 1 and 2 together (359 accounts) hold 64.0%. The highest-risk Tier 1 accounts are customers 18052 (probability 0.81, spend £10,877), 12671 (probability 0.81, spend £2,622), 14091 (probability 0.80, spend £9,530).
 
-    T1 --> A1["High-Touch Account Manager Call & Bespoke Discount (76 accounts)"]
-    T2 --> A2["Automated Personalized Email + 15% Time-Bound Voucher (476 accounts)"]
-    T3 --> A3["Low-Cost Seasonal Reactivation Campaign (1,282 accounts)"]
-```
+High Risk customers by segment:
 
-### Action Tier Details:
-1. **Tier 1: VIP High-Touch Retention (76 Accounts | Spend $\ge$ £2,000):**
-   - **Target:** Top historical spenders (e.g., Customer IDs `17850`, `15098`, `13902`).
-   - **Strategy:** Personal outreach from dedicated account executive, direct feedback solicitation regarding service/merchandise issues, and bespoke loyalty incentives.
-   - **Cost per Contact:** Moderate (manual time); high expected return.
+| Segment | High Risk customers | Net spend |
+|---|---|---|
+| Champions / VIP | 5 | £45,533 |
+| Promising / Active | 215 | £141,720 |
+| At-Risk High-Value | 113 | £243,304 |
+| Dormant / Lost | 1,219 | £321,981 |
+| Not segmented | 12 | £0 |
 
-2. **Tier 2: Mid-Tier Dynamic Reactivation (476 Accounts | £500 $\le$ Spend $<$ £2,000):**
-   - **Target:** Consistent repeat buyers showing sudden drops in momentum (e.g., zero orders in last 60 days).
-   - **Strategy:** Automated personalized email campaign highlighting category-specific new arrivals, paired with a dynamic 15% discount voucher expiring within 14 days.
+## 3. How to judge a campaign
 
-3. **Tier 3: Automated Low-Cost Re-engagement (1,282 Accounts | Spend $<$ £500):**
-   - **Target:** Smaller single-order buyers with high recency (>180 days).
-   - **Strategy:** Lightweight drip marketing campaigns and seasonal newsletter highlights; zero direct sales resource allocation.
+The data contains no campaign costs and no future spend, so this report does not forecast a return. To decide whether a campaign is worth running, use:
 
----
+> Net gain = (customers retained x expected future spend per customer) - campaign cost
 
-## 3. Financial Impact & Projected Retention ROI
+Lifetime spend in section 2 is only a rough guide to future spend. Illustration, with an assumed cost that is **not from the data**: if a personal call costs £20 per account, calling all 40 Tier 1 accounts costs £800. The average Tier 1 account spent £5,274, so the campaign covers its cost if it keeps about 0.2 accounts, or 0.4% of them, assuming future spend equals past spend. Replace the cost with the real figure before using this.
 
-If the marketing team executes targeted retention across the High-Risk cohort:
+## 4. Method notes
 
-| Target Recovery Rate | Customers Retained | Projected Revenue Recovered | Estimated Campaign Cost | Net Projected ROI |
-| :---: | :---: | :---: | :---: | :---: |
-| **5% Conservative** | 92 customers | **£58,623** | ~£3,500 | **16.7x** |
-| **10% Baseline** | 183 customers | **£117,246** | ~£6,200 | **18.9x** |
-| **15% Optimistic** | 275 customers | **£175,869** | ~£9,000 | **19.5x** |
-
-**Conclusion:** Prioritizing the top 76 VIP accounts alone protects over **£280,000+** in commercial value with minimal operational overhead.
+- The list comes from `churn_predictions.csv`, built in notebook `4.0-churn-prediction.ipynb` from 5-fold out-of-fold predictions of the saved (tuned) model.
+- Earlier versions of this report scored customers with a model trained on them, which overstated risk (1,834 High Risk customers against 1,564 here).
+- Churn is defined as no completed purchase in the 90 days after 10 Sep 2011.
