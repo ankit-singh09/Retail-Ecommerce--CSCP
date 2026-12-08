@@ -26,11 +26,15 @@ class TestChurnFeatures(unittest.TestCase):
     def test_no_null_values(self):
         """Verify there are zero missing/null values across all engineered features."""
         null_counts = self.df.isnull().sum()
-        self.assertEqual(null_counts.sum(), 0, f"Found null values in dataset: {null_counts[null_counts > 0]}")
+        self.assertEqual(
+            null_counts.sum(), 0, f"Found null values in dataset: {null_counts[null_counts > 0]}"
+        )
 
     def test_unique_customers(self):
         """Verify every row corresponds to a unique customer ID."""
-        self.assertEqual(self.df["customer_id"].nunique(), len(self.df), "Customer IDs are not unique")
+        self.assertEqual(
+            self.df["customer_id"].nunique(), len(self.df), "Customer IDs are not unique"
+        )
 
     def test_target_churn_values(self):
         """Verify target column contains only binary 0 and 1 values."""
@@ -42,8 +46,14 @@ class TestChurnFeatures(unittest.TestCase):
         self.assertTrue((self.df["recency_days"] >= 0).all(), "Recency days cannot be negative")
         self.assertTrue((self.df["frequency"] >= 1).all(), "Frequency must be at least 1")
         self.assertTrue((self.df["tenure_days"] >= 0).all(), "Tenure days cannot be negative")
-        self.assertTrue(((self.df["cancellation_rate"] >= 0) & (self.df["cancellation_rate"] <= 1)).all(), "Cancellation rate must be between 0 and 1")
-        self.assertTrue(((self.df["momentum_spend_ratio"] >= 0) & (self.df["momentum_spend_ratio"] <= 1)).all(), "Momentum spend ratio must be between 0 and 1")
+        rate = self.df["cancellation_rate"]
+        self.assertTrue(
+            ((rate >= 0) & (rate <= 1)).all(), "Cancellation rate must be between 0 and 1"
+        )
+        ratio = self.df["momentum_spend_ratio"]
+        self.assertTrue(
+            ((ratio >= 0) & (ratio <= 1)).all(), "Momentum spend ratio must be between 0 and 1"
+        )
 
 
 if __name__ == "__main__":

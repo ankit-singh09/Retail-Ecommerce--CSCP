@@ -120,12 +120,16 @@ def plot_top_merchandise_products(
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
-    sns.barplot(x=top_rev["Net_Revenue"] / 1e3, y=top_rev["Description"], ax=axes[0], color="#4C72B0")
+    sns.barplot(
+        x=top_rev["Net_Revenue"] / 1e3, y=top_rev["Description"], ax=axes[0], color="#4C72B0"
+    )
     axes[0].set_title(f"Top {top_n} Merchandise SKUs by Net Revenue", fontweight="bold")
     axes[0].set_xlabel("Net Revenue (£ Thousands)")
     axes[0].set_ylabel("")
 
-    sns.barplot(x=top_units["Net_Units"] / 1e3, y=top_units["Description"], ax=axes[1], color="#55A868")
+    sns.barplot(
+        x=top_units["Net_Units"] / 1e3, y=top_units["Description"], ax=axes[1], color="#55A868"
+    )
     axes[1].set_title(f"Top {top_n} Merchandise SKUs by Net Units Sold", fontweight="bold")
     axes[1].set_xlabel("Net Units Sold (Thousands)")
     axes[1].set_ylabel("")
